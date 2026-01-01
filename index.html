@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Latihan Soal MKWN 4101 - Interactive</title>
+    <style>
+        :root {
+            --primary-color: #0056b3; 
+            --bg-color: #f4f6f9;
+            --text-color: #333;
+            --card-bg: #ffffff;
+            --correct-bg: #d1e7dd;
+            --correct-border: #198754;
+            --correct-text: #0f5132;
+            --wrong-bg: #f8d7da;
+            --wrong-border: #dc3545;
+            --wrong-text: #842029;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--card-bg);
+            margin: 20px;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--bg-color);
+            padding-bottom: 15px;
+        }
+
+        h1 { color: var(--primary-color); font-size: 1.5rem; margin: 0; }
+        .meta-info { font-size: 0.9rem; color: #666; margin-top: 5px; }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            height: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Question Styles */
+        .question-number { font-weight: bold; color: var(--primary-color); margin-bottom: 10px; }
+        .question-text { font-size: 1.2rem; margin-bottom: 20px; line-height: 1.5; }
+
+        .options-list { list-style-type: none; padding: 0; }
+
+        .option-item {
+            background-color: #fff;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .option-item:hover:not(.disabled) {
+            border-color: var(--primary-color);
+            background-color: #f0f8ff;
+        }
+
+        /* Styles for Correct/Wrong */
+        .option-item.correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+        }
+
+        .option-item.wrong {
+            background-color: var(--wrong-bg);
+            border-color: var(--wrong-border);
+            color: var(--wrong-text);
+        }
+
+        .option-item.disabled {
+            cursor: default;
+            pointer-events: none; /* Disable click */
+        }
+
+        /* Feedback/Rationale Section */
+        .feedback-box {
+            display: none; /* Hidden by default */
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #e2e3e5;
+            border-left: 5px solid #383d41;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .feedback-title { font-weight: bold; margin-bottom: 5px; display: block; }
+        .feedback-correct { border-left-color: var(--correct-border); background-color: #d1e7dd; color: #0f5132; }
+        .feedback-wrong { border-left-color: var(--wrong-border); background-color: #f8d7da; color: #842029; }
+
+        /* Buttons */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .btn-prev { background-color: #6c757d; color: white; }
+        .btn-next { background-color: var(--primary-color); color: white; }
+        .btn-finish { background-color: #198754; color: white; display: none; }
+        button:disabled { background-color: #ccc; cursor: not-allowed; }
+
+        /* Result Section */
+        #result-box { display: none; text-align: center; }
+        .score-circle {
+            width: 150px; height: 150px; border-radius: 50%;
+            background: var(--primary-color); color: white;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 3rem; font-weight: bold; margin: 0 auto 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Latihan Soal MKWN 4101</h1>
+        <div class="meta-info">Mode Interaktif: Benar/Salah Langsung</div>
+    </header>
+
+    <div class="progress-container">
+        <div class="progress-bar" id="progress-bar"></div>
+    </div>
+
+    <div id="quiz-box">
+        <div class="question-number" id="q-number">Soal 1/50</div>
+        <div class="question-text" id="q-text">Loading...</div>
+        
+        <ul class="options-list" id="options-container">
+            </ul>
+
+        <div id="feedback-area" class="feedback-box">
+            <span class="feedback-title" id="feedback-title"></span>
+            <span id="feedback-text"></span>
+        </div>
+
+        <div class="nav-buttons">
+            <button class="btn-prev" id="btn-prev" onclick="prevQuestion()">Sebelumnya</button>
+            <button class="btn-next" id="btn-next" onclick="nextQuestion()">Selanjutnya</button>
+            <button class="btn-finish" id="btn-finish" onclick="finishQuiz()">Lihat Hasil Akhir</button>
+        </div>
+    </div>
+
+    <div id="result-box">
+        <h2>Hasil Akhir</h2>
+        <div class="score-circle">
+            <span id="final-score">0</span>
+        </div>
+        <p id="score-text"></p>
+        <p>Anda menjawab benar <span id="correct-count">0</span> dari <span id="total-count">0</span> soal.</p>
+        <button onclick="location.reload()" style="background-color: var(--primary-color); color: white; padding: 10px 20px; border-radius: 5px; border:none; cursor:pointer;">Ulangi Latihan</button>
+    </div>
+</div>
+
+<script>
+    // --- DATABASE SOAL (Sama seperti sebelumnya) ---
+    const quizData = [
+        { q: "Keimanan seseorang tidak hanya cukup dengan pengakuan di lisan saja. Unsur apakah yang harus menyatu agar keimanan dianggap sempurna?", options: ["Pembenaran hati, lisan, dan amal", "Pengetahuan luas", "Hanya ritual", "Perilaku sosial"], answer: 0, rationale: "Iman adalah Tashdiqun bil qolbi, Iqrarun bil lisan, wa 'amalun bil arkan." },
+        { q: "Istilah untuk manusia sebagai 'wakil' atau 'pemimpin' yang diberi amanah mengelola bumi adalah...", options: ["Abdullah", "Khalifah", "Basyar", "An-Nas"], answer: 1, rationale: "Khalifah berarti wakil/pengganti untuk memakmurkan bumi." },
+        { q: "Sumber hukum Islam yang disepakati (Muttafaq) secara berurutan adalah...", options: ["Quran, Ijtihad, Qiyas", "Quran, Hadis, Ijma, Qiyas", "Hadis, Quran, Ulama", "Quran, UU, Hadis"], answer: 1, rationale: "Urutan: Al-Quran, Sunnah/Hadis, Ijma', Qiyas." },
+        { q: "Masyarakat Madani yang dicontohkan Nabi di Madinah memiliki ciri...", options: ["Dominasi agama", "Kesetaraan, toleransi, musyawarah", "Sekuler total", "Otoriter"], answer: 1, rationale: "Masyarakat Madani menjunjung tinggi egaliter dan toleransi (Piagam Madinah)." },
+        { q: "Sikap 'Qana'ah' termasuk dalam kategori akhlak...", options: ["Mazmumah (malas)", "Mahmudah (merasa cukup)", "Mazmumah (putus asa)", "Mahmudah (berani)"], answer: 1, rationale: "Qana'ah adalah sikap rela menerima dan merasa cukup (bersyukur)." },
+        { q: "Hubungan antara iman, ilmu, dan amal dalam Islam bersifat...", options: ["Terpisah", "Integratif", "Bertahap kaku", "Alternatif"], answer: 1, rationale: "Iman, Ilmu, dan Amal adalah satu kesatuan sistem (integratif)." },
+        { q: "Ukhuwah Wathaniyah artinya...", options: ["Persaudaraan sesama Muslim", "Persaudaraan universal", "Persaudaraan sebangsa setanah air", "Persaudaraan darah"], answer: 2, rationale: "Wathan berarti tanah air." },
+        { q: "Makna Fitrah menurut pandangan Islam adalah...", options: ["Potensi suci bertuhan", "Nasib buruk", "Insting bertahan", "Dosa warisan"], answer: 0, rationale: "Fitrah adalah kecenderungan alami manusia kepada kesucian/Tuhan." },
+        { q: "Etos kerja 'Itqan' berarti...", options: ["Cepat saja", "Profesional dan tuntas", "Orientasi harta", "Pasrah"], answer: 1, rationale: "Itqan berarti melakukan pekerjaan dengan rapi, teliti, dan sempurna." },
+        { q: "Kekuasaan dalam Islam dianggap sebagai...", options: ["Tujuan akhir", "Amanah yang dipertanggungjawabkan", "Hak mutlak", "Alat memperkaya diri"], answer: 1, rationale: "Kekuasaan adalah titipan Allah (amanah)." },
+        { q: "Implikasi sosial dari Tauhid adalah...", options: ["Kasta manusia", "Kesetaraan manusia", "Dominasi muslim", "Kebebasan tanpa aturan"], answer: 1, rationale: "Satu Tuhan berarti semua manusia setara sebagai hamba-Nya." },
+        { q: "Fungsi akal dalam Islam adalah...", options: ["Menandingi wahyu", "Memahami kebenaran & wahyu", "Sumber kebenaran mutlak", "Hiasan biologis"], answer: 1, rationale: "Akal digunakan untuk memahami tanda-tanda kebesaran Allah." },
+        { q: "Hifz an-Nafs dalam Maqasid Syariah artinya...", options: ["Memelihara Agama", "Memelihara Jiwa", "Memelihara Akal", "Memelihara Harta"], answer: 1, rationale: "Nafs artinya Jiwa/Diri." },
+        { q: "Tasamuh artinya...", options: ["Toleransi", "Sinkretisme", "Apatis", "Fanatik"], answer: 0, rationale: "Tasamuh adalah sikap lapang dada terhadap perbedaan." },
+        { q: "Islam Rahmatan lil 'Alamin artinya...", options: ["Islam untuk Arab", "Kasih sayang bagi semesta alam", "Islam perang", "Islam anti teknologi"], answer: 1, rationale: "Rahmat bagi seluruh alam semesta." },
+        { q: "Contoh Akhlak Mazmumah (tercela) adalah...", options: ["Tawadhu", "Riya'", "Sabar", "Amanah"], answer: 1, rationale: "Riya' adalah pamer ibadah, merusak keikhlasan." },
+        { q: "Piagam Madinah mengatur tentang...", options: ["Cara Shalat", "Hubungan antar golongan/agama", "Harga pasar", "Silsilah Nabi"], answer: 1, rationale: "Konstitusi pertama yang mengatur hubungan multikultural di Madinah." },
+        { q: "Ijtihad adalah...", options: ["Taqlid", "Bersungguh-sungguh menggali hukum", "Menolak hukum baru", "Ibadah malam"], answer: 1, rationale: "Usaha intelektual merumuskan hukum dari dalil." },
+        { q: "Syirik berarti...", options: ["Meninggalkan shalat", "Menyekutukan Allah", "Berzina", "Mencuri"], answer: 1, rationale: "Dosa terbesar, menduakan Tuhan." },
+        { q: "Beda HAM Barat dan Islam...", options: ["Islam tidak ada HAM", "Barat antroposentris, Islam teosentris", "Barat untuk orang kaya", "Islam bebas tanpa batas"], answer: 1, rationale: "HAM Islam dibatasi hak Tuhan (Teosentris)." },
+        { q: "Menjiplak karya orang lain tanpa sumber disebut...", options: ["Ijtihad", "Plagiarisme", "Kutipan", "Observasi"], answer: 1, rationale: "Plagiarisme (Sariqah al-Ilmi) dilarang karena tidak jujur." },
+        { q: "Hukum menuntut ilmu adalah...", options: ["Sunnah", "Wajib (Fardhu)", "Mubah", "Makruh"], answer: 1, rationale: "Talabul ilmi faridhatun 'ala kulli muslimin." },
+        { q: "Makna dasar kata 'Din' (Agama) adalah...", options: ["Sejarah", "Kepatuhan/Hutang", "Kebebasan", "Budaya"], answer: 1, rationale: "Akar kata dayn (hutang/kepatuhan)." },
+        { q: "Tujuan integrasi IMTAQ dan IPTEK...", options: ["Merusak alam", "Tanpa etika", "Iptek terkendali moral agama", "Meninggalkan teknologi"], answer: 2, rationale: "Agar teknologi membawa maslahat, bukan kerusakan." },
+        { q: "Sifat Rasul 'Fathonah' artinya...", options: ["Jujur", "Cerdas", "Menyampaikan", "Terpercaya"], answer: 1, rationale: "Kecerdasan intelektual dan kearifan." },
+        { q: "Musyawarah adalah implementasi nilai...", options: ["Demokrasi", "Monarki", "Komunisme", "Liberalisme"], answer: 0, rationale: "Prinsip Syura adalah inti demokrasi Islam." },
+        { q: "Arti 'Sakinah' dalam keluarga...", options: ["Kaya", "Tenang/Damai", "Ribut", "Terkenal"], answer: 1, rationale: "Ketenteraman jiwa." },
+        { q: "Ijma' artinya...", options: ["Pendapat pribadi", "Kesepakatan ulama", "Adat", "Analogi"], answer: 1, rationale: "Konsensus/kesepakatan bulat." },
+        { q: "Akhlak Karimah adalah...", options: ["Akhlak buruk", "Akhlak mulia", "Biasa saja", "Sopan santun buatan"], answer: 1, rationale: "Perilaku terpuji." },
+        { q: "Batasan Toleransi (Tasamuh) adalah...", options: ["Duniawi", "Tidak campur aduk Aqidah/Ibadah", "Ikut ibadah lain", "Tanpa batas"], answer: 1, rationale: "Lakum dinukum waliyadin." },
+        { q: "Insan Kamil adalah...", options: ["Setengah dewa", "Manusia sempurna/paripurna", "Tidak pernah salah", "Pertapa"], answer: 1, rationale: "Manusia yang mengaktualisasikan potensi fitrahnya maksimal." },
+        { q: "Alasan utama pelarangan Riba...", options: ["Susah hitung", "Dzalim/Eksploitasi", "Aturan bank", "Kurangi untung"], answer: 1, rationale: "Ketidakadilan bagi peminjam." },
+        { q: "Seni dalam Islam diperbolehkan selama...", options: ["Tidak maksiat/syirik", "Hanya kaligrafi", "Hitam putih", "Buatan Arab"], answer: 0, rationale: "Seni harus membawa kebaikan (maslahat)." },
+        { q: "Sikap Apatis terhadap politik...", options: ["Dianjurkan", "Tidak tepat (harus peduli)", "Wajib", "Syarat sufi"], answer: 1, rationale: "Islam mengajarkan kepedulian pada urusan umat." },
+        { q: "Arti Islam secara bahasa...", options: ["Perjuangan", "Selamat/Damai/Tunduk", "Budaya", "Perang"], answer: 1, rationale: "As-Salam / Istislam." },
+        { q: "Sumber hakiki IPTEK adalah...", options: ["Otak", "Allah (Al-'Alim)", "Buku", "Nenek moyang"], answer: 1, rationale: "Semua ilmu bersumber dari Allah." },
+        { q: "Sikap 'Wara'' artinya...", options: ["Berani", "Berhati-hati/Menjauhi syubhat", "Kerja keras", "Mewah"], answer: 1, rationale: "Menjaga kesucian diri." },
+        { q: "Masyarakat demokratis berlandaskan takwa disebut...", options: ["Komunis", "Masyarakat Madani", "Feodal", "Primitif"], answer: 1, rationale: "Civil Society ala Madinah." },
+        { q: "Tujuan diciptakan bersuku-suku (Al-Hujurat: 13)...", options: ["Perang", "Saling Mengenal (Ta'aruf)", "Menguasai", "Mengejek"], answer: 1, rationale: "Lifta'arafu." },
+        { q: "Qiyas digunakan ketika...", options: ["Ada di Quran", "Kasus baru sama sebabnya (Illat) dengan kasus lama", "Malas", "Aturan pemerintah"], answer: 1, rationale: "Analogi hukum berdasarkan kesamaan sebab." },
+        { q: "Beda Etika dan Akhlak ada pada...", options: ["Tujuan", "Sumber (Akal vs Wahyu)", "Objek", "Sama saja"], answer: 1, rationale: "Etika dari filsafat/akal, Akhlak dari Wahyu." },
+        { q: "Istiqamah artinya...", options: ["Berubah", "Konsisten/Teguh", "Keras kepala", "Fanatik"], answer: 1, rationale: "Teguh pendirian di jalan lurus." },
+        { q: "Islam menghargai budaya lokal selama...", options: ["Arab", "Tidak bertentangan Syariat", "Kuno", "Disetujui Raja"], answer: 1, rationale: "Al-Adatu Muhakkamah dengan batasan syara'." },
+        { q: "Makna luas Jihad...", options: ["Perang fisik", "Bersungguh-sungguh (termasuk belajar/hawa nafsu)", "Paksaan", "Demo"], answer: 1, rationale: "Jahada: Bersungguh-sungguh." },
+        { q: "Fungsi pakaian menutup aurat adalah...", options: ["Pamer", "Estetika & Kehormatan", "Persulit", "Barat"], answer: 1, rationale: "Identitas kemuliaan manusia." },
+        { q: "Tugas Khalifah terhadap alam...", options: ["Eksploitasi", "Memakmurkan/Melestarikan", "Biarkan", "Sembah"], answer: 1, rationale: "Imarah (memakmurkan)." },
+        { q: "Jika pemimpin tidak Amanah...", options: ["Tunggu kehancuran", "Diam", "Maju", "Biasa saja"], answer: 0, rationale: "Hadis Nabi tentang amanah." },
+        { q: "Ulul Albab adalah...", options: ["Kaya", "Cerdas Spiritual & Intelektual", "Penyihir", "Buta huruf"], answer: 1, rationale: "Orang yang berdzikir dan berfikir." },
+        { q: "Hablum Minallah & Hablum Minannas adalah keseimbangan...", options: ["Vertikal & Horizontal", "Kerja & Libur", "Siang & Malam", "Pria & Wanita"], answer: 0, rationale: "Hubungan dengan Allah dan sesama manusia." },
+        { q: "Ihsan adalah...", options: ["Banyak ibadah", "Menyembah seolah melihat Allah (Muraqabah)", "Sedekah", "Hafalan"], answer: 1, rationale: "Kesadaran pengawasan Ilahi." }
+    ];
+
+    // --- LOGIC APLIKASI ---
+    let currentQuestion = 0;
+    let score = 0;
+    let userAnswers = new Array(quizData.length).fill(null); 
+
+    const questionText = document.getElementById("q-text");
+    const optionsContainer = document.getElementById("options-container");
+    const questionNumber = document.getElementById("q-number");
+    const btnNext = document.getElementById("btn-next");
+    const btnPrev = document.getElementById("btn-prev");
+    const btnFinish = document.getElementById("btn-finish");
+    const progressBar = document.getElementById("progress-bar");
+    
+    // Elements for Feedback
+    const feedbackArea = document.getElementById("feedback-area");
+    const feedbackTitle = document.getElementById("feedback-title");
+    const feedbackText = document.getElementById("feedback-text");
+
+    // Load Soal
+    function loadQuestion() {
+        const data = quizData[currentQuestion];
+        
+        // Reset Display
+        feedbackArea.style.display = "none";
+        feedbackArea.className = "feedback-box"; // Reset class
+        
+        // Update Text
+        questionNumber.innerText = `Soal ${currentQuestion + 1} dari ${quizData.length}`;
+        questionText.innerText = data.q;
+        
+        // Render Options
+        optionsContainer.innerHTML = "";
+        const hasAnswered = userAnswers[currentQuestion] !== null;
+
+        data.options.forEach((option, index) => {
+            const li = document.createElement("li");
+            li.innerText = option;
+            li.classList.add("option-item");
+            
+            // Jika sudah dijawab sebelumnya (saat kembali dari Next/Prev)
+            if (hasAnswered) {
+                li.classList.add("disabled"); // Kunci semua tombol
+                
+                // Warnai jawaban user
+                if (index === userAnswers[currentQuestion]) {
+                    // Jika benar
+                    if (index === data.answer) {
+                        li.classList.add("correct");
+                    } else {
+                        li.classList.add("wrong");
+                    }
+                }
+                // Selalu warnai jawaban yang benar (agar user tahu jika dia salah)
+                if (index === data.answer) {
+                    li.classList.add("correct");
+                }
+            } else {
+                // Jika belum dijawab, aktifkan click
+                li.onclick = () => selectOption(index, li);
+            }
+
+            optionsContainer.appendChild(li);
+        });
+
+        // Jika sudah dijawab, tampilkan kembali feedback
+        if (hasAnswered) {
+            showFeedback(userAnswers[currentQuestion]);
+        }
+
+        // Tombol Navigasi
+        btnPrev.disabled = currentQuestion === 0;
+        
+        if (currentQuestion === quizData.length - 1) {
+            btnNext.style.display = "none";
+            btnFinish.style.display = "inline-block";
+        } else {
+            btnNext.style.display = "inline-block";
+            btnFinish.style.display = "none";
+        }
+
+        updateProgressBar();
+    }
+
+    // Fungsi Pilih Jawaban (Logic Baru Benar/Salah)
+    function selectOption(selectedIndex, selectedElement) {
+        // Simpan jawaban
+        userAnswers[currentQuestion] = selectedIndex;
+        const correctAnswerIndex = quizData[currentQuestion].answer;
+        
+        // Ambil semua elemen opsi
+        const allOptions = optionsContainer.children;
+
+        // Loop untuk mematikan klik dan mewarnai
+        for (let i = 0; i < allOptions.length; i++) {
+            allOptions[i].classList.add("disabled"); // Kunci klik
+            
+            // Warnai Jawaban Benar
+            if (i === correctAnswerIndex) {
+                allOptions[i].classList.add("correct");
+            }
+        }
+
+        // Jika jawaban User SALAH, warnai merah
+        if (selectedIndex !== correctAnswerIndex) {
+            selectedElement.classList.add("wrong");
+        }
+
+        // Tampilkan Feedback
+        showFeedback(selectedIndex);
+        
+        // Update progress bar
+        updateProgressBar();
+    }
+
+    // Fungsi Menampilkan Kotak Penjelasan
+    function showFeedback(selectedIndex) {
+        const data = quizData[currentQuestion];
+        const isCorrect = selectedIndex === data.answer;
+
+        feedbackArea.style.display = "block";
+        feedbackText.innerText = data.rationale;
+
+        if (isCorrect) {
+            feedbackArea.classList.add("feedback-correct");
+            feedbackArea.classList.remove("feedback-wrong");
+            feedbackTitle.innerText = "✅ Jawaban Benar!";
+        } else {
+            feedbackArea.classList.add("feedback-wrong");
+            feedbackArea.classList.remove("feedback-correct");
+            feedbackTitle.innerText = "❌ Jawaban Salah!";
+        }
+    }
+
+    function nextQuestion() {
+        if (currentQuestion < quizData.length - 1) {
+            currentQuestion++;
+            loadQuestion();
+        }
+    }
+
+    function prevQuestion() {
+        if (currentQuestion > 0) {
+            currentQuestion--;
+            loadQuestion();
+        }
+    }
+
+    function updateProgressBar() {
+        const answeredCount = userAnswers.filter(ans => ans !== null).length;
+        const percentage = (answeredCount / quizData.length) * 100;
+        progressBar.style.width = `${percentage}%`;
+    }
+
+    function finishQuiz() {
+        // Hitung Skor
+        let correctCount = 0;
+        userAnswers.forEach((ans, index) => {
+            if (ans === quizData[index].answer) correctCount++;
+        });
+
+        // Tampilkan Hasil
+        document.getElementById("quiz-box").style.display = "none";
+        document.getElementById("result-box").style.display = "block";
+        
+        const finalScore = Math.round((correctCount / quizData.length) * 100);
+        document.getElementById("final-score").innerText = finalScore;
+        document.getElementById("correct-count").innerText = correctCount;
+        document.getElementById("total-count").innerText = quizData.length;
+        
+        let msg = "";
+        if(finalScore >= 80) msg = "Luar Biasa! Pemahaman Anda sangat baik.";
+        else if(finalScore >= 60) msg = "Cukup Bagus, namun perlu pendalaman lagi.";
+        else msg = "Jangan menyerah, baca modul kembali dan ulangi latihan.";
+        
+        document.getElementById("score-text").innerText = msg;
+    }
+
+    // Mulai Aplikasi
+    loadQuestion();
+
+</script>
+
+</body>
+</html>
